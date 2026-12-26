@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5ff;
+            color: #202544;
+        }
+
+        header {
+            background: #3949ab;
+            color: black;
+            text-align: center;
+            padding: 28px 15px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        button {
+            background: #3949ab;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #283593;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Smart Study AI</h1>
+        <p>Your personal learning assistant</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>AI Study Assistant</h2>
+            <p>Ask questions and learn new concepts.</p>
+            <button onclick="openAssistant()">Start Learning</button>
+            </>
+        </div>
+
+        <div class="card">
+            <h2>Smart Notes</h2>
+            <p>Organise and summarise your study notes.</p>
+            <button onclick="showMessage('Smart Notes')">
+                Explore Notes
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Smart Quiz</h2>
+            <p>Test your knowledge with quizzes.</p>
+            <button onclick="showMessage('Smart Quiz')">
+                Start Quiz
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Study Planner</h2>
+            <p>Organise your daily study schedule.</p>
+            <button onclick="openPlanner()">Plan My Day</button>
+            </>
+        </div>
+   <div class="card" id="quizSection" style="display:none;">
+    <h2>Smart Quiz</h2>
+
+    <label>Select Subject:</label>
+    <select id="quizSubject">
+        <option value="Science">Science</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="English">English</option>
+        <option value="Social Science">Social Science</option>
+        <option value="Computer">Computer</option>
+        <option value="General Knowledge">General Knowledge</option>
+    </select>
+
+    <p id="quizQuestion">Choose a subject and start!</p>
+
+    <div id="quizOptions"></div>
+
+    <p id="quizFeedback"></p>
+    <p id="quizScore"></p>
+
+    <button onclick="startQuiz()">Start Quiz</button>
+    <button onclick="nextQuestion()" id="nextButton" style="display:none;">
+        Next Question
+    </button>
+   </div>
+    <div class="card" id="plannerSection" style="display:none;">
+    <h2>Smart Study Planner</h2>
+
+    <label>Choose Subject:</label>
+    <select id="plannerSubject">
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Mathematics</option>
+        <option>English</option>
+        <option>Computer / AI</option>
+        <option>Other</option>
+    </select>
+
+    <label>Study Topic:</label>
+    <input type="text" id="plannerTopic"
+        placeholder="Enter your study topic">
+
+    <label>Study Duration (minutes):</label>
+    <input type="number" id="plannerDuration"
+        placeholder="Example: 45" min="1">
+
+    <button onclick="addStudyTask()">Add Task</button>
+
+    <h3>My Daily Tasks</h3>
+    <div id="plannerTasks"></div>
+
+    <p id="plannerProgress">Completed: 0 / 0</p>
+    </div>
+  <div class="card" id="assistantSection" style="display:none;">
+    <h2>AI Study Assistant</h2>
+    <p>Ask your study questions!</p>
+
+    <label>Select Subject:</label>
+    <select id="assistantSubject">
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Mathematics</option>
+        <option>English</option>
+        <option>Computer / AI</option>
+    </select>
+
+    <textarea id="assistantQuestion"
+        placeholder="Type your study question here..."></textarea>
+
+    <button onclick="askAssistant()">Ask Question</button>
+
+    <h3>Answer:</h3>
+    <p id="assistantAnswer">thanks for asking question but i am not able to provide all answers as real powerded AI.</p>
+  </div>
+    </main>
+
+    <script>
+        const quizData = {
+    "Science": [
+        {
+            question: "Which organelle is called the powerhouse of the cell?",
+            options: ["Nucleus", "Mitochondria", "Ribosome", "Chloroplast"],
+            answer: 1
+        },
+        {
+            question: "What is the SI unit of force?",
+            options: ["Joule", "Watt", "Newton", "Pascal"],
+            answer: 2
+        }
+    ],
+    "Mathematics": [
+        {
+            question: "What is 12 × 8?",
+            options: ["86", "96", "108", "88"],
+            answer: 1
+        },
+        {
+            question: "What is the square of 9?",
+            options: ["18", "72", "81", "99"],
+            answer: 2
+        }
+    ],
+    "English": [
+        {
+            question: "Which is a noun?",
+            options: ["Beautiful", "Quickly", "School", "Run"],
+            answer: 2
+        },
+        {
+            question: "What is the opposite of 'Ancient'?",
+            options: ["Old", "Modern", "Historic", "Past"],
+            answer: 1
+        }
+    ],
+    "Social Science": [
+        {
+            question: "What is the capital of India?",
+            options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"],
+            answer: 1
+        },
+        {
+            question: "Which is the largest continent?",
+            options: ["Africa", "Europe", "Asia", "Australia"],
+            answer: 2
+        }
+    ],
+    "Computer": [
+        {
+            question: "What does HTML stand for?",
+            options: [
+                "Hyper Text Markup Language",
+                "High Text Machine Language",
+                "Hyper Tool Multi Language",
+                "Home Text Markup Language"
+            ],
+            answer: 0
+        },
+        {
+            question: "Which language is used to style web pages?",
+            options: ["HTML", "CSS", "Python", "C++"],
+            answer: 1
+        }
+    ],
+    "General Knowledge": [
+        {
+            question: "Which planet is known as the Red Planet?",
+            options: ["Earth", "Mars", "Jupiter", "Venus"],
+            answer: 1
+        },
+        {
+            question: "How many days are there in a leap year?",
+            options: ["365", "366", "364", "360"],
+            answer: 1
+        }
+    ]
+        };
+
+let currentQuestions = [];
+let questionIndex = 0;
+let quizScore = 0;
+
+function showMessage(feature) {
+    if (feature === "Smart Notes") {
+        let notes = prompt("Paste your study notes here:");
+
+        if (notes && notes.trim()) {
+            let sentences = notes.split(/[.!?]/)
+                .filter(sentence => sentence.trim() !== "");
+
+            let summary = sentences.slice(0, 3).join(". ");
+            alert("Your Smart Summary:\n\n" + summary);
+        }
+    }
+    else if (feature === "Smart Quiz") {
+        document.getElementById("quizSection").style.display = "block";
+        document.getElementById("quizSection").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+    else {
+        alert(feature + " is working!");
+    }
+}
+
+function startQuiz() {
+    let subject = document.getElementById("quizSubject").value;
+
+    currentQuestions = quizData[subject];
+    questionIndex = 0;
+    quizScore = 0;
+
+    document.getElementById("quizScore").textContent = "";
+    showQuestion();
+}
+
+function showQuestion() {
+    let q = currentQuestions[questionIndex];
+
+    document.getElementById("quizQuestion").textContent =
+        "Question " + (questionIndex + 1) + ": " + q.question;
+
+    document.getElementById("quizFeedback").textContent = "";
+    document.getElementById("nextButton").style.display = "none";
+
+    let optionsHTML = "";
+
+    q.options.forEach((option, index) => {
+        optionsHTML +=
+            `<button onclick="checkAnswer(${index})">${option}</button><br><br>`;
+    });
+
+    document.getElementById("quizOptions").innerHTML = optionsHTML;
+}
+
+function checkAnswer(selected) {
+    let q = currentQuestions[questionIndex];
+    let buttons = document.querySelectorAll("#quizOptions button");
+
+    buttons.forEach(button => button.disabled = true);
+
+    if (selected === q.answer) {
+        quizScore++;
+        document.getElementById("quizFeedback").textContent =
+            "Correct! Well done!";
+    } else {
+        document.getElementById("quizFeedback").textContent =
+            "Not quite! Correct answer: " + q.options[q.answer];
+    }
+
+    document.getElementById("quizScore").textContent =
+        "Score: " + quizScore + "/" + currentQuestions.length;
+
+    document.getElementById("nextButton").style.display = "inline-block";
+}
+
+function nextQuestion() {
+    questionIndex++;
+
+    if (questionIndex < currentQuestions.length) {
+        showQuestion();
+    } else {
+        alert("Quiz completed! Your final score: " +
+            quizScore + "/" + currentQuestions.length);
+
+        document.getElementById("quizQuestion").textContent =
+            "Quiz completed!";
+
+        document.getElementById("quizOptions").innerHTML = "";
+        document.getElementById("quizFeedback").textContent = "";
+        document.getElementById("nextButton").style.display = "none";
+    }
+}
+   let studyTasks = [];
+
+function addStudyTask() {
+    let subject = document.getElementById("plannerSubject").value;
+    let topic = document.getElementById("plannerTopic").value.trim();
+    let duration = document.getElementById("plannerDuration").value;
+
+    if (topic === "" || duration === "" || Number(duration) <= 0) {
+        alert("Please enter a topic and valid study duration!");
+        return;
+    }
+
+    studyTasks.push({
+        subject: subject,
+        topic: topic,
+        duration: Number(duration),
+        completed: false
+    });
+
+    document.getElementById("plannerTopic").value = "";
+    document.getElementById("plannerDuration").value = "";
+
+    displayStudyTasks();
+}
+
+function displayStudyTasks() {
+    let taskArea = document.getElementById("plannerTasks");
+    taskArea.innerHTML = "";
+
+    studyTasks.forEach((task, index) => {
+        let taskItem = document.createElement("div");
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.onchange = function() {
+            task.completed = checkbox.checked;
+            displayStudyTasks();
+        };
+
+        let taskText = document.createElement("span");
+        taskText.textContent =
+            task.subject + " - " + task.topic +
+            " (" + task.duration + " minutes)";
+
+        if (task.completed) {
+            taskText.style.textDecoration = "line-through";
+        }
+
+        taskItem.appendChild(checkbox);
+        taskItem.appendChild(taskText);
+        taskArea.appendChild(taskItem);
+    });
+
+    let completed = studyTasks.filter(task => task.completed).length;
+
+    document.getElementById("plannerProgress").textContent =
+        "Completed: " + completed + " / " + studyTasks.length;
+}
+   function openPlanner() {
+    let planner = document.getElementById("plannerSection");
+
+    if (planner) {
+        planner.style.display = "block";
+        planner.scrollIntoView({ behavior: "smooth" });
+    } else {
+        alert("Planner section not found. Please check its HTML.");
+    }
+   }
+    function openAssistant() {
+    let assistant = document.getElementById("assistantSection");
+
+    if (assistant) {
+        assistant.style.display = "block";
+        assistant.scrollIntoView({ behavior: "smooth" });
+    } else {
+        alert("AI Assistant section not found!");
+    }
+    }
+    function askAssistant() {
+    let subject = document.getElementById("assistantSubject").value;
+    let question = document.getElementById("assistantQuestion").value.trim();
+    let answer = document.getElementById("assistantAnswer");
+
+    if (question === "") {
+        answer.textContent = "Please enter a question first!";
+        return;
+    }
+
+    answer.textContent =
+        "Your question about " + subject + " is received! " +
+        "AI-powered answers will be connected in the next stage.";
+    }
+    </script>
+
+</body>
+</html>  
